@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظرية اللغات — ملخص شامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117; --bg2:#161b27; --bg3:#1d2436; --surface:#222840; --surface2:#2a3350;
+  --border:#303a55; --border2:#404d70;
+  --ink:#e8eaf6; --ink2:#9aa3c0; --ink3:#5d6a8a;
+  --sap:#4e8fff; --sap2:#7bb0ff; --sap-bg:#1a2a4a;
+  --em:#2ec57a;  --em2:#5ddea0;  --em-bg:#0f2e20;
+  --amb:#f59e0b; --amb2:#fcd34d; --amb-bg:#2a1f00;
+  --rose:#f43f5e;--rose2:#fb7185;--rose-bg:#2d0a12;
+  --vio:#a855f7; --vio2:#c084fc; --vio-bg:#1e0a30;
+  --teal:#14b8a6;--teal2:#5eead4;--teal-bg:#041e1c;
+  --r:14px; --rsm:8px; --tr:0.25s cubic-bezier(.4,0,.2,1);
+  --sw:260px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;font-size:16px}
+
+/* SIDEBAR */
+.sb{position:fixed;top:0;right:0;width:var(--sw);height:100vh;background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;z-index:100;display:flex;flex-direction:column;padding-bottom:30px}
+.sb::-webkit-scrollbar{width:4px}.sb::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid var(--border)}
+.sb-logo .ico{font-size:2rem;display:block;margin-bottom:6px}
+.sb-logo h2{font-size:.87rem;font-weight:700;color:var(--sap2);line-height:1.4}
+.sb-logo p{font-size:.71rem;color:var(--ink3);margin-top:2px}
+.sb-lbl{font-size:.67rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);padding:16px 20px 5px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 20px;text-decoration:none;color:var(--ink2);font-size:.84rem;font-weight:500;transition:all var(--tr);position:relative;cursor:pointer}
+.ni:hover{color:var(--ink);background:var(--surface)}
+.ni.act{color:var(--sap2);background:var(--sap-bg)}
+.ni.act::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--sap);border-radius:3px 0 0 3px}
+.nn{width:22px;height:22px;border-radius:6px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:.71rem;font-weight:700;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.ni.act .nn{background:var(--sap);color:#fff}
+.sb-prog{margin:10px 20px;padding:11px;background:var(--bg3);border-radius:var(--rsm);border:1px solid var(--border)}
+.prog-lbl{font-size:.71rem;color:var(--ink3);margin-bottom:5px;display:flex;justify-content:space-between}
+.prog-bar{height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sap),var(--em));border-radius:4px;width:0%;transition:width .4s ease}
+
+/* MAIN */
+.main{margin-right:var(--sw);min-height:100vh}
+
+/* HERO */
+.hero{position:relative;padding:80px 60px 70px;overflow:hidden;background:linear-gradient(135deg,#0a0f1e,#0f1a30,#0d1520);border-bottom:1px solid var(--border)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(78,143,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(78,143,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.hero-glow{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(78,143,255,.12),transparent 70%);top:-200px;left:-100px;pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(78,143,255,.12);border:1px solid rgba(78,143,255,.3);color:var(--sap2);border-radius:30px;padding:6px 18px;font-size:.77rem;font-weight:600;margin-bottom:26px;animation:fd .7s ease both}
+.hero h1{font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;background:linear-gradient(135deg,#fff,var(--sap2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px;animation:fd .7s .1s ease both}
+.hero-sub{font-size:1rem;color:var(--ink2);font-weight:300;margin-bottom:36px;animation:fd .7s .2s ease both}
+.hero-stats{display:flex;gap:16px;flex-wrap:wrap;animation:fd .7s .3s ease both}
+.sp{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:10px 20px;text-align:center}
+.sp .n{font-size:1.4rem;font-weight:900;color:var(--sap2);display:block;font-family:'JetBrains Mono',monospace}
+.sp .l{font-size:.73rem;color:var(--ink3)}
+
+/* CONTENT */
+.content{padding:48px 58px 100px;max-width:880px}
+
+/* SECTION */
+.sec{margin-bottom:65px;opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s ease}
+.sec.vis{opacity:1;transform:translateY(0)}
+.sec-hd{display:flex;align-items:center;gap:15px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.sec-n{width:46px;height:46px;background:linear-gradient(135deg,var(--sap),#2563eb);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(78,143,255,.32);font-family:'JetBrains Mono',monospace}
+.sec-ttl h2{font-size:1.5rem;font-weight:800;color:var(--ink)}
+.sec-ttl .fr{font-size:.78rem;color:var(--ink3);font-weight:400;margin-top:1px;font-style:italic}
+.sub-t{font-size:1.05rem;font-weight:700;color:var(--ink2);margin:28px 0 13px;display:flex;align-items:center;gap:10px}
+.sub-t::before{content:'';width:4px;height:18px;background:linear-gradient(180deg,var(--sap),var(--em));border-radius:4px;flex-shrink:0}
+
+/* CARDS */
+.card{border-radius:var(--r);margin-bottom:14px;overflow:hidden;border:1px solid var(--border);background:var(--bg2);box-shadow:0 6px 28px rgba(0,0,0,.35);transition:box-shadow var(--tr),transform var(--tr)}
+.card:hover{box-shadow:0 14px 44px rgba(0,0,0,.48);transform:translateY(-1px)}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 20px;font-size:.88rem;font-weight:700;border-bottom:1px solid var(--border)}
+.ci{font-size:.95rem}
+.cb{padding:18px 22px}
+.c-def .ch{background:var(--sap-bg);color:var(--sap2);border-bottom-color:rgba(78,143,255,.18)}.c-def{border-color:rgba(78,143,255,.22)}
+.c-rule .ch{background:var(--em-bg);color:var(--em2);border-bottom-color:rgba(46,197,122,.18)}.c-rule{border-color:rgba(46,197,122,.22)}
+.c-ex .ch{background:var(--amb-bg);color:var(--amb2);border-bottom-color:rgba(245,158,11,.18)}.c-ex{border-color:rgba(245,158,11,.22)}
+.c-note .ch{background:var(--vio-bg);color:var(--vio2);border-bottom-color:rgba(168,85,247,.18)}.c-note{border-color:rgba(168,85,247,.22)}
+.c-exo .ch{background:var(--rose-bg);color:var(--rose2);border-bottom-color:rgba(244,63,94,.18)}.c-exo{border-color:rgba(244,63,94,.22)}
+.c-key .ch{background:var(--teal-bg);color:var(--teal2);border-bottom-color:rgba(20,184,166,.18)}.c-key{border-color:rgba(20,184,166,.22)}
+
+/* MATH */
+.mb{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:14px 20px;margin:12px 0;font-family:'Amiri',serif;font-size:1.15rem;text-align:center;direction:ltr;color:var(--ink);position:relative;overflow-x:auto}
+.mb::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--sap),transparent);border-radius:3px}
+.m{font-family:'Amiri',serif;font-size:1.04em;color:var(--sap2);background:rgba(78,143,255,.1);border:1px solid rgba(78,143,255,.2);border-radius:4px;padding:1px 7px;direction:ltr;display:inline-block;white-space:nowrap}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.89rem;border-radius:var(--rsm);overflow:hidden;border:1px solid var(--border)}
+th{background:var(--surface2);color:var(--ink);padding:10px 15px;text-align:right;font-weight:700;font-size:.83rem;border-bottom:1px solid var(--border2)}
+td{padding:9px 15px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface)}
+.ltr{direction:ltr;font-family:'JetBrains Mono',monospace;font-size:.86em}
+.ltr-a{direction:ltr;font-family:'Amiri',serif;font-size:1.02em}
+.tc{text-align:center}
+
+/* CALLOUT */
+.callout{display:flex;gap:11px;align-items:flex-start;border-radius:var(--rsm);padding:12px 15px;margin:12px 0;font-size:.9rem}
+.cico{font-size:1rem;flex-shrink:0;margin-top:1px}
+.c-warn{background:var(--rose-bg);border:1px solid rgba(244,63,94,.22);color:var(--rose2)}
+.c-info{background:var(--sap-bg);border:1px solid rgba(78,143,255,.22);color:var(--sap2)}
+.c-tip{background:var(--em-bg);border:1px solid rgba(46,197,122,.22);color:var(--em2)}
+
+/* PROPS LIST */
+.props{list-style:none}
+.props li{display:flex;gap:11px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start;font-size:.93rem}
+.props li:last-child{border-bottom:none}
+.pd{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700;flex-shrink:0;margin-top:2px}
+.pd-b{background:var(--sap-bg);color:var(--sap2)} .pd-r{background:var(--rose-bg);color:var(--rose2)}
+
+/* BADGES */
+.bdg{display:inline-block;border-radius:18px;padding:2px 11px;font-size:.76rem;font-weight:700;margin:2px}
+.b-b{background:var(--sap-bg);color:var(--sap2);border:1px solid rgba(78,143,255,.28)}
+.b-g{background:var(--em-bg);color:var(--em2);border:1px solid rgba(46,197,122,.28)}
+.b-a{background:var(--amb-bg);color:var(--amb2);border:1px solid rgba(245,158,11,.28)}
+.b-r{background:var(--rose-bg);color:var(--rose2);border:1px solid rgba(244,63,94,.28)}
+
+/* DERIVATION */
+.deriv{display:flex;flex-direction:column;gap:3px;margin:10px 0;direction:ltr}
+.dr{display:flex;align-items:center;gap:9px;padding:6px 13px;border-radius:var(--rsm);font-family:'JetBrains Mono',monospace;font-size:.85rem;background:var(--bg3);border:1px solid var(--border);color:var(--ink2);transition:background var(--tr)}
+.dr:hover{background:var(--surface)}
+.da{color:var(--sap);font-weight:700}
+.dn{font-family:'Cairo',sans-serif;font-size:.76rem;color:var(--ink3);border-right:1px solid var(--border);padding-right:10px;margin-right:3px;direction:rtl}
+
+/* HIERARCHY */
+.hier{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:18px 0;direction:ltr}
+.hn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px;border-radius:var(--r);text-align:center;min-width:120px;border:1.5px solid;transition:transform var(--tr)}
+.hn:hover{transform:translateY(-3px)}
+.hn .num{font-size:1.5rem;font-weight:900;font-family:'JetBrains Mono',monospace}
+.hn .nfr{font-size:.72rem;margin-top:2px;opacity:.8}
+.hn .nar{font-size:.77rem;font-family:'Cairo',sans-serif;margin-top:2px}
+.hn3{background:var(--sap-bg);border-color:var(--sap);color:var(--sap2);box-shadow:0 0 24px rgba(78,143,255,.16)}
+.hn2{background:var(--em-bg);border-color:var(--em);color:var(--em2);box-shadow:0 0 24px rgba(46,197,122,.13)}
+.hn1{background:var(--amb-bg);border-color:var(--amb);color:var(--amb2)}
+.hn0{background:var(--rose-bg);border-color:var(--rose);color:var(--rose2)}
+.ha{color:var(--ink3);font-size:1.2rem;padding:0 2px}
+
+/* OPERATIONS GRID */
+.ops-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:12px 0}
+.op{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 15px;transition:border-color var(--tr),background var(--tr)}
+.op:hover{border-color:var(--sap);background:var(--sap-bg)}
+.op-n{font-weight:700;font-size:.86rem;color:var(--sap2);margin-bottom:3px}
+.op-f{font-family:'Amiri',serif;font-size:.98rem;color:var(--ink);direction:ltr;margin-bottom:5px}
+.op-d{font-size:.8rem;color:var(--ink3)}
+.op-e{font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--amb2);margin-top:3px;direction:ltr}
+
+/* TYPE CARDS */
+.tc-card{border-radius:var(--r);border:1.5px solid;overflow:hidden;margin-bottom:14px}
+.tc-hd{display:flex;align-items:center;gap:13px;padding:15px 20px}
+.tc-nb{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:900;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.tc-tl{font-size:1.05rem;font-weight:800}
+.tc-st{font-size:.78rem;opacity:.7;margin-top:1px}
+.tc-bd{padding:16px 20px;border-top:1px solid}
+.rule-r{display:flex;align-items:center;gap:11px;padding:7px 11px;border-radius:var(--rsm);margin-bottom:4px;background:var(--bg3);font-size:.86rem}
+.rc{font-family:'JetBrains Mono',monospace;font-size:.87rem;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 9px;min-width:90px;text-align:center;direction:ltr}
+.rv{font-size:1rem;flex-shrink:0} .rr{color:var(--ink3);font-size:.8rem}
+
+/* Chomsky type colors */
+.tc3{border-color:rgba(78,143,255,.28);background:var(--bg2)}.tc3 .tc-hd{background:var(--sap-bg)}.tc3 .tc-nb{background:var(--sap);color:#fff}.tc3 .tc-tl{color:var(--sap2)}.tc3 .tc-bd{border-top-color:rgba(78,143,255,.14)}
+.tc2{border-color:rgba(46,197,122,.28);background:var(--bg2)}.tc2 .tc-hd{background:var(--em-bg)}.tc2 .tc-nb{background:var(--em);color:#fff}.tc2 .tc-tl{color:var(--em2)}.tc2 .tc-bd{border-top-color:rgba(46,197,122,.14)}
+.tc1{border-color:rgba(245,158,11,.28);background:var(--bg2)}.tc1 .tc-hd{background:var(--amb-bg)}.tc1 .tc-nb{background:var(--amb);color:#fff}.tc1 .tc-tl{color:var(--amb2)}.tc1 .tc-bd{border-top-color:rgba(245,158,11,.14)}
+.tc0{border-color:rgba(244,63,94,.28);background:var(--bg2)}.tc0 .tc-hd{background:var(--rose-bg)}.tc0 .tc-nb{background:var(--rose);color:#fff}.tc0 .tc-tl{color:var(--rose2)}.tc0 .tc-bd{border-top-color:rgba(244,63,94,.14)}
+
+/* KEY LIST */
+.kl{list-style:none}
+.ki{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.ki:last-child{border-bottom:none}
+.kn{width:27px;height:27px;background:linear-gradient(135deg,var(--teal),#0891b2);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:900;color:#fff;flex-shrink:0;margin-top:1px;font-family:'JetBrains Mono',monospace}
+.kt{font-size:.91rem;color:var(--ink2);line-height:1.6}
+.kt strong{color:var(--teal2)}
+
+/* ANSWER TOGGLE */
+.ans-btn{display:inline-flex;align-items:center;gap:7px;background:var(--rose-bg);border:1px solid rgba(244,63,94,.28);color:var(--rose2);border-radius:var(--rsm);padding:7px 16px;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;margin-top:12px;transition:all var(--tr)}
+.ans-btn:hover{background:rgba(244,63,94,.18)}
+.ans-btn.open{background:var(--em-bg);border-color:rgba(46,197,122,.28);color:var(--em2)}
+.ans-box{display:none;margin-top:11px;border-radius:var(--rsm);border:1px solid rgba(46,197,122,.18);background:var(--em-bg);padding:16px 18px;animation:sd .22s ease}
+.ans-box.open{display:block}
+.ans-lbl{font-size:.77rem;font-weight:700;color:var(--em2);margin-bottom:9px;text-transform:uppercase;letter-spacing:.5px}
+
+/* FOOTER */
+.footer{text-align:center;padding:56px 40px;margin:0 58px 60px;border-radius:20px;background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);position:relative;overflow:hidden}
+.footer::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(78,143,255,.06),transparent 70%);pointer-events:none}
+.footer h3{font-size:1.9rem;font-weight:900;background:linear-gradient(135deg,var(--ink),var(--sap2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:9px}
+.footer p{color:var(--ink3);font-size:.88rem}
+.footer .bmo{font-size:3.2rem;display:block;margin-bottom:14px}
+
+/* CHEAT GRID */
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.ci2{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:12px 15px}
+.ci2-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:3px}
+.ci2-v{font-family:'Amiri',serif;font-size:1rem;color:var(--ink);direction:ltr}
+
+/* ANIMATIONS */
+@keyframes fd{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sb{display:none}.main{margin-right:0}.content,.hero{padding:28px 18px}
+  .cg{grid-template-columns:1fr}.hier{gap:4px}.hn{min-width:80px;padding:10px 12px}
+}
+@media print{
+  body{background:#fff;color:#000}.sb{display:none}.main{margin-right:0}
+  .ans-box{display:block!important}.ans-btn{display:none}
+  .card{break-inside:avoid}.hero{background:#1a237e!important}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sb" id="sb">
+  <div class="sb-logo">
+    <span class="ico">🔬</span>
+    <h2>نظرية اللغات</h2>
+    <p>Théorie des Langages · Ch.1</p>
+  </div>
+  <div class="sb-lbl">المحتويات</div>
+  <a class="ni act" href="#s1"><span class="nn">1</span>الرمز والأبجدية</a>
+  <a class="ni" href="#s2"><span class="nn">2</span>الكلمة</a>
+  <a class="ni" href="#s3"><span class="nn">3</span>عمليات على الكلمات</a>
+  <a class="ni" href="#s4"><span class="nn">4</span>اللغة</a>
+  <a class="ni" href="#s5"><span class="nn">5</span>القواعد النحوية</a>
+  <a class="ni" href="#s6"><span class="nn">6</span>تصنيف شومسكي</a>
+  <a class="ni" href="#s7"><span class="nn">★</span>نقاط الامتحان</a>
+  <a class="ni" href="#s8"><span class="nn">✏</span>تمارين</a>
+  <div style="margin-top:auto">
+    <div class="sb-lbl">التقدم في القراءة</div>
+    <div class="sb-prog">
+      <div class="prog-lbl"><span>التقدم</span><span id="pp">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-tag">📚 ملخص شامل · الفصل الأول</div>
+  <h1>نظرية اللغات</h1>
+  <p class="hero-sub">Théorie des Langages — جامعة باجي مختار عنابة · قسم الإعلام الآلي</p>
+  <div class="hero-stats">
+    <div class="sp"><span class="n">8</span><span class="l">أقسام</span></div>
+    <div class="sp"><span class="n">4</span><span class="l">أنواع شومسكي</span></div>
+    <div class="sp"><span class="n">7</span><span class="l">عمليات</span></div>
+    <div class="sp"><span class="n">10</span><span class="l">نقاط امتحان</span></div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- S1: ALPHABET -->
+<section class="sec" id="s1">
+  <div class="sec-hd">
+    <div class="sec-n">1</div>
+    <div class="sec-ttl"><h2>الرمز والأبجدية</h2><div class="fr">Symboles et Alphabet</div></div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — الرمز (Symbole)</div>
+    <div class="cb"><strong>الرمز</strong> هو كيان مجرد يمثل فكرة أو صوتاً أو مفهوماً.<br><br>أمثلة: الحروف الأبجدية، الأرقام، العلامات الرياضية، الرموز الصينية.</div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — الأبجدية (Alphabet)</div>
+    <div class="cb"><strong>الأبجدية</strong> هي مجموعة <em>محدودة</em> من الرموز، يُرمز لها بـ <span class="m">X</span> أو <span class="m">Σ</span>.</div>
+  </div>
+
+  <div class="card c-ex">
+    <div class="ch"><span class="ci">💡</span>أمثلة على الأبجديات</div>
+    <div class="cb">
+      <table><thead><tr><th>الاسم</th><th>المجموعة</th></tr></thead>
+      <tbody>
+        <tr><td>ثنائية</td><td class="ltr">{0, 1}</td></tr>
+        <tr><td>عشرية</td><td class="ltr">{0, 1, ..., 9}</td></tr>
+        <tr><td>ست عشرية</td><td class="ltr">{0,...,9, A,B,C,D,E,F}</td></tr>
+        <tr><td>رومانية</td><td class="ltr">{I, V, X, L, C, D, M}</td></tr>
+        <tr><td>ثلاثية الحروف</td><td class="ltr">{a, b, c}</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- S2: WORD -->
+<section class="sec" id="s2">
+  <div class="sec-hd">
+    <div class="sec-n">2</div>
+    <div class="sec-ttl"><h2>الكلمة</h2><div class="fr">Le Mot</div></div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — الكلمة (Mot)</div>
+    <div class="cb"><strong>الكلمة</strong> على أبجدية <span class="m">X</span> هي تسلسل <strong>منتهٍ</strong> من رموز <span class="m">X</span>.<br><br>الرمز <span class="m">ε</span> هو <strong>الكلمة الفارغة</strong> — لا تحتوي على أي رمز، وطولها صفر: <span class="m">|ε| = 0</span></div>
+  </div>
+
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>قانون — طول الكلمة <span class="m">|w|</span></div>
+    <div class="cb"><strong>|w|</strong> = عدد الرموز في الكلمة <span class="m">w</span><div class="mb">|ab| = 2 &nbsp;&nbsp;&nbsp; |aabba| = 5 &nbsp;&nbsp;&nbsp; |ε| = 0</div></div>
+  </div>
+
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>قانون — تكرار رمز <span class="m">|w|ₐ</span></div>
+    <div class="cb"><strong>|w|ₐ</strong> = عدد مرات ظهور الرمز <span class="m">a</span> في الكلمة <span class="m">w</span><div class="mb">|aabba|ₐ = 3 &nbsp;&nbsp;&nbsp; |aabba|ᵦ = 2</div></div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين — الطول والتكرار</div>
+    <div class="cb">
+      على <span class="m">X = {a, b, c}</span>، احسب:
+      <div class="mb">|abcab| &nbsp;&nbsp;&nbsp; |abcab|ₐ &nbsp;&nbsp;&nbsp; |abcab|ᵦ &nbsp;&nbsp;&nbsp; |abcab|꜀</div>
+      <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+      <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+      <div class="mb">|abcab| = 5 &nbsp;&nbsp; |abcab|ₐ = 2 &nbsp;&nbsp; |abcab|ᵦ = 2 &nbsp;&nbsp; |abcab|꜀ = 1</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S3: OPERATIONS ON WORDS -->
+<section class="sec" id="s3">
+  <div class="sec-hd">
+    <div class="sec-n">3</div>
+    <div class="sec-ttl"><h2>العمليات على الكلمات</h2><div class="fr">Opérations sur les Mots</div></div>
+  </div>
+
+  <div class="sub-t">أ) التسلسل — Concaténation</div>
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف</div>
+    <div class="cb">تسلسل <span class="m">w₁</span> و <span class="m">w₂</span> هو الكلمة <span class="m">w₁·w₂</span> الناتجة بكتابة <span class="m">w₂</span> مباشرةً بعد <span class="m">w₁</span>.
+    <div class="mb">w₁ = ab ,&nbsp; w₂ = cd &nbsp;⟹&nbsp; w₁·w₂ = abcd</div></div>
+  </div>
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>خصائص التسلسل</div>
+    <div class="cb"><ul class="props">
+      <li><span class="pd pd-b">→</span><div><span class="m">|w₁·w₂| = |w₁| + |w₂|</span> — طول التسلسل يساوي مجموع الأطوال</div></li>
+      <li><span class="pd pd-b">ε</span><div><span class="m">w·ε = ε·w = w</span> — <strong>ε هو العنصر المحايد</strong></div></li>
+      <li><span class="pd pd-b">∘</span><div><span class="m">(w₁·w₂)·w₃ = w₁·(w₂·w₃)</span> — الترابطية</div></li>
+      <li><span class="pd pd-r">✗</span><div style="color:var(--rose2)"><strong>التسلسل ليس تبادلياً!</strong> &nbsp;<span class="m">w₁·w₂ ≠ w₂·w₁</span> في الغالب &nbsp;<small style="color:var(--ink3)">(مثال: ab ≠ ba)</small></div></li>
+    </ul></div>
+  </div>
+
+  <div class="sub-t">ب) الأُس — Exposant</div>
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>قانون الأُس <span class="m">wⁿ</span></div>
+    <div class="cb">
+      <div class="mb">w⁰ = ε &nbsp;&nbsp;&nbsp; w¹ = w &nbsp;&nbsp;&nbsp; wⁿ = w·w·····w &nbsp;(n مرة)</div>
+      <div class="cg">
+        <div class="ci2"><div class="ci2-lbl">مثال ١</div><div class="ci2-v">(ab)⁰ = ε</div></div>
+        <div class="ci2"><div class="ci2-lbl">مثال ٢</div><div class="ci2-v">(ab)² = abab</div></div>
+        <div class="ci2"><div class="ci2-lbl">مثال ٣</div><div class="ci2-v">(ab)³ = ababab</div></div>
+        <div class="ci2"><div class="ci2-lbl">مثال ٤</div><div class="ci2-v">a²b³ = aabbb</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-t">ج) الكلمة المعكوسة — Mot Miroir</div>
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — المعكوس <span class="m">wᴿ</span></div>
+    <div class="cb">إذا كانت <span class="m">w = a₁a₂···aₙ</span> فإن:
+    <div class="mb">wᴿ = aₙ···a₂a₁</div>
+    أي نقرأ الكلمة <strong>من اليمين إلى اليسار</strong>.</div>
+  </div>
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>خاصية المعكوس</div>
+    <div class="cb"><div class="mb">(u·v)ᴿ = vᴿ·uᴿ</div>معكوس التسلسل = تسلسل المعكوسَين <strong>بترتيب معكوس</strong></div>
+  </div>
+  <div class="card c-note">
+    <div class="ch"><span class="ci">💜</span>ملاحظة — المتناظرة (Palindrome)</div>
+    <div class="cb">كلمة تساوي معكوسها: <span class="m">w = wᴿ</span><br><br>
+    <span class="bdg b-g">✓ aba</span><span class="bdg b-g">✓ abba</span><span class="bdg b-g">✓ aabaa</span><span class="bdg b-g">✓ ε</span><span class="bdg b-r">✗ abc</span><span class="bdg b-r">✗ aab</span></div>
+  </div>
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين — المعكوس والمتناظرة</div>
+    <div class="cb">أوجد <span class="m">wᴿ</span> لكل كلمة وحدد إن كانت متناظرة:
+    <div class="mb">w=abc &nbsp;&nbsp; w=aab &nbsp;&nbsp; w=abba &nbsp;&nbsp; w=abcba</div>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <table><thead><tr><th>الكلمة</th><th>المعكوس</th><th>متناظرة؟</th></tr></thead>
+    <tbody>
+      <tr><td class="ltr">abc</td><td class="ltr">cba</td><td>❌</td></tr>
+      <tr><td class="ltr">aab</td><td class="ltr">baa</td><td>❌</td></tr>
+      <tr><td class="ltr">abba</td><td class="ltr">abba</td><td>✅ نعم!</td></tr>
+      <tr><td class="ltr">abcba</td><td class="ltr">abcba</td><td>✅ نعم!</td></tr>
+    </tbody></table></div></div>
+  </div>
+
+  <div class="sub-t">د) البادئة والتالية — Préfixe / Suffixe</div>
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف</div>
+    <div class="cb"><ul class="props">
+      <li><span class="pd pd-b">→</span><div><strong>بادئة:</strong> <span class="m">x</span> بادئة لـ <span class="m">w</span> إذا وُجد <span class="m">u</span> بحيث <span class="m">w = x·u</span></div></li>
+      <li><span class="pd pd-b">←</span><div><strong>تالية:</strong> <span class="m">y</span> تالية لـ <span class="m">w</span> إذا وُجد <span class="m">v</span> بحيث <span class="m">w = v·y</span></div></li>
+    </ul>
+    <div class="callout c-info"><span class="cico">💡</span><span><span class="m">ε</span> والكلمة <span class="m">w</span> نفسها دائماً بادئة وتالية لأي كلمة.</span></div></div>
+  </div>
+  <div class="card c-ex">
+    <div class="ch"><span class="ci">💡</span>مثال — <span class="m">w = abcd</span></div>
+    <div class="cb"><table><thead><tr><th>النوع</th><th>المجموعة</th></tr></thead>
+    <tbody>
+      <tr><td>البادئات</td><td class="ltr-a">{ ε, a, ab, abc, abcd }</td></tr>
+      <tr><td>التاليات</td><td class="ltr-a">{ ε, d, cd, bcd, abcd }</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="sub-t">هـ) الكلمات المترافقة — Mots Conjugués</div>
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف</div>
+    <div class="cb">كلمتان <span class="m">x</span> و <span class="m">y</span> <strong>مترافقتان</strong> إذا وُجد <span class="m">u,v</span> بحيث: <span class="m">x=uv</span> و <span class="m">y=vu</span>
+    <div class="callout c-tip" style="margin-top:10px"><span class="cico">💚</span>نأخذ جزءاً من بداية الكلمة ونضعه في نهايتها</div></div>
+  </div>
+  <div class="card c-ex">
+    <div class="ch"><span class="ci">💡</span>مثال — Conj(aacb)</div>
+    <div class="cb">
+      <table><thead><tr><th class="ltr tc">u</th><th class="ltr tc">v</th><th class="ltr tc">y = vu</th></tr></thead>
+      <tbody>
+        <tr><td class="ltr tc">ε</td><td class="ltr">aacb</td><td class="ltr">aacb</td></tr>
+        <tr><td class="ltr tc">a</td><td class="ltr">acb</td><td class="ltr">acba</td></tr>
+        <tr><td class="ltr tc">aa</td><td class="ltr">cb</td><td class="ltr">cbaa</td></tr>
+        <tr><td class="ltr tc">aac</td><td class="ltr">b</td><td class="ltr">baac</td></tr>
+      </tbody></table>
+      <div class="mb">∴ &nbsp; Conj(aacb) = { aacb, acba, cbaa, baac }</div>
+    </div>
+  </div>
+</section>
+
+<!-- S4: LANGUAGE -->
+<section class="sec" id="s4">
+  <div class="sec-hd">
+    <div class="sec-n">4</div>
+    <div class="sec-ttl"><h2>اللغة</h2><div class="fr">Le Langage</div></div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — اللغة (Langage)</div>
+    <div class="cb"><strong>اللغة</strong> على أبجدية <span class="m">X</span> هي أي مجموعة من الكلمات:
+    <div class="mb">L ⊆ X*</div>
+    حيث <span class="m">X*</span> = مجموعة <em>كل</em> الكلمات الممكنة على <span class="m">X</span> (بما فيها <span class="m">ε</span>).</div>
+  </div>
+
+  <div class="card c-ex">
+    <div class="ch"><span class="ci">💡</span>أمثلة</div>
+    <div class="cb">
+      <table><thead><tr><th>اللغة</th><th>الوصف</th><th>النوع</th></tr></thead>
+      <tbody>
+        <tr><td class="ltr">L₁</td><td class="ltr-a">{ab, ba, aa, bb}</td><td><span class="bdg b-b">محدودة</span></td></tr>
+        <tr><td class="ltr">L₂</td><td class="ltr-a">{aⁿbⁿ|n≥0} = {ε,ab,aabb,...}</td><td><span class="bdg b-a">لا نهائية</span></td></tr>
+        <tr><td class="ltr">L₃</td><td>كلمات على {a,b} تبدأ بـ a</td><td><span class="bdg b-a">لا نهائية</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="sub-t">العمليات على اللغات</div>
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>العمليات السبع الأساسية</div>
+    <div class="cb">
+      <div class="ops-g">
+        <div class="op"><div class="op-n">الاتحاد</div><div class="op-f">L₁ + L₂</div><div class="op-d">كل كلمة في L₁ أو L₂</div><div class="op-e">{a}+{b}={a,b}</div></div>
+        <div class="op"><div class="op-n">التسلسل</div><div class="op-f">L₁·L₂</div><div class="op-d">{uv | u∈L₁ و v∈L₂}</div><div class="op-e">{a}·{b}={ab}</div></div>
+        <div class="op"><div class="op-n">الأُس</div><div class="op-f">Lⁿ</div><div class="op-d">L·L···L (n مرة)</div><div class="op-e">{a,b}²={aa,ab,ba,bb}</div></div>
+        <div class="op"><div class="op-n">إغلاق كلين</div><div class="op-f">L*</div><div class="op-d">{ε}∪L∪LL∪··· (صفر أو أكثر)</div><div class="op-e">{a}*={ε,a,aa,...}</div></div>
+        <div class="op"><div class="op-n">الإغلاق الموجب</div><div class="op-f">L⁺</div><div class="op-d">L∪LL∪··· (مرة أو أكثر)</div><div class="op-e">{a}⁺={a,aa,...}</div></div>
+        <div class="op"><div class="op-n">المكمّل</div><div class="op-f">L̄</div><div class="op-d">X* \ L</div><div class="op-e">كل الكلمات خارج L</div></div>
+        <div class="op"><div class="op-n">المعكوس</div><div class="op-f">Lᴿ</div><div class="op-d">{wᴿ | w∈L}</div><div class="op-e">{ab,cd}ᴿ={ba,dc}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>خصائص <span class="m">L*</span> و <span class="m">L⁺</span></div>
+    <div class="cb">
+      <div class="mb">L* = L⁺ ∪ {ε} &nbsp;&nbsp;&nbsp; (L*)* = L* &nbsp;&nbsp;&nbsp; L*·L* = L*</div>
+      <div class="callout c-warn"><span class="cico">🚨</span><span><strong>قاعدة لا تنسى:</strong> <span class="m">ε ∈ L*</span> دائماً — حتى لو <span class="m">ε ∉ L</span></span></div>
+    </div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين — العمليات على اللغات</div>
+    <div class="cb">ليكن <span class="m">L₁={a,b}</span> و <span class="m">L₂={ε,c}</span>. احسب: <span class="m">L₁·L₂</span> و <span class="m">L₂·L₁</span> و <span class="m">L₁²</span> و <span class="m">L₁*</span>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <table><thead><tr><th>العملية</th><th>النتيجة</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m">L₁·L₂</span></td><td class="ltr-a">{a, ac, b, bc}</td></tr>
+      <tr><td><span class="m">L₂·L₁</span></td><td class="ltr-a">{a, b, ca, cb}</td></tr>
+      <tr><td><span class="m">L₁²</span></td><td class="ltr-a">{aa, ab, ba, bb}</td></tr>
+      <tr><td><span class="m">L₁*</span></td><td>كل الكلمات على {a,b} بما فيها ε</td></tr>
+    </tbody></table></div></div>
+  </div>
+</section>
+
+<!-- S5: GRAMMARS -->
+<section class="sec" id="s5">
+  <div class="sec-hd">
+    <div class="sec-n">5</div>
+    <div class="sec-ttl"><h2>القواعد النحوية</h2><div class="fr">Grammaires Formelles</div></div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — القاعدة G = (V, N, S, R)</div>
+    <div class="cb">
+      <table><thead><tr><th>الرمز</th><th>الاسم</th><th>المعنى</th></tr></thead>
+      <tbody>
+        <tr><td><strong class="ltr">V</strong></td><td>الطرفيات</td><td>الحروف في الكلمات النهائية (a,b,c...)</td></tr>
+        <tr><td><strong class="ltr">N</strong></td><td>غير الطرفيات</td><td>مفاهيم مساعدة لا تظهر في النتيجة (S,A,B...)</td></tr>
+        <tr><td><strong class="ltr">S</strong></td><td>المحور (Axiome)</td><td>نقطة انطلاق الاشتقاق، S∈N</td></tr>
+        <tr><td><strong class="ltr">R</strong></td><td>قواعد الإنتاج</td><td>قواعد الاستبدال من الشكل g→d</td></tr>
+      </tbody></table>
+      <div class="callout c-info" style="margin-top:12px"><span class="cico">💡</span><span><strong>الاتفاق:</strong> الحروف الكبيرة S,A,B = غير طرفيات | الصغيرة a,b,c = طرفيات</span></div>
+    </div>
+  </div>
+
+  <div class="card c-def">
+    <div class="ch"><span class="ci">📖</span>تعريف — الاشتقاق (Dérivation)</div>
+    <div class="cb">الاشتقاق = <strong>استبدال غير الطرفي بالجهة اليمنى من قاعدة الإنتاج</strong>
+    <div class="mb">w₁ → w₂ → ··· → wₙ &nbsp;&nbsp; يُكتب: &nbsp;&nbsp; w₁ →* wₙ</div>
+    الكلمة <span class="m">u</span> تنتمي لـ <span class="m">L(G)</span> إذا وُجد اشتقاق <span class="m">S →* u</span> بدون أي غير طرفي.</div>
+  </div>
+
+  <div class="card c-ex">
+    <div class="ch"><span class="ci">💡</span>مثال كامل — اشتقاق كلمة aabb</div>
+    <div class="cb"><strong>القاعدة:</strong> <span class="m">G = ({a,b}, {S}, S, { S → aSb | ε })</span><br><br>
+    <div class="deriv">
+      <div class="dr"><span style="color:var(--ink3);min-width:58px">S</span><span class="da">→</span><span>aSb</span><span class="dn">نطبق S→aSb</span></div>
+      <div class="dr"><span style="color:var(--ink3);min-width:58px">aSb</span><span class="da">→</span><span>aaSbb</span><span class="dn">نطبق S→aSb مجدداً</span></div>
+      <div class="dr"><span style="color:var(--ink3);min-width:58px">aaSbb</span><span class="da">→</span><span>aa<span style="color:var(--em2)">ε</span>bb = aabb</span><span class="dn">نطبق S→ε</span></div>
+    </div>
+    <div class="mb">∴ &nbsp; L(G) = { aⁿbⁿ | n ≥ 0 } = { ε, ab, aabb, aaabbb, ... }</div></div>
+  </div>
+</section>
+
+<!-- S6: CHOMSKY -->
+<section class="sec" id="s6">
+  <div class="sec-hd">
+    <div class="sec-n">6</div>
+    <div class="sec-ttl"><h2>تصنيف شومسكي</h2><div class="fr">Classification de Chomsky</div></div>
+  </div>
+
+  <div class="card c-note">
+    <div class="ch"><span class="ci">💜</span>الفكرة الأساسية</div>
+    <div class="cb">كلما كانت قواعد الإنتاج <strong>أكثر تقييداً</strong>، كانت اللغة <strong>أبسط</strong> والخوارزميات <strong>أكثر كفاءة</strong>.<br><br>شومسكي قسّم القواعد إلى <strong>4 أنواع</strong> حسب شكل قواعد الإنتاج.</div>
+  </div>
+
+  <!-- Type 3 -->
+  <div class="tc-card tc3">
+    <div class="tc-hd"><div class="tc-nb">3</div><div><div class="tc-tl">النوع 3 — منتظمة (Régulière)</div><div class="tc-st">Regular Grammar · اللغة: منتظمة · الآلة: AEF</div></div></div>
+    <div class="tc-bd">
+      <strong>شكل القواعد المسموح:</strong>
+      <div class="mb">A → aB &nbsp;&nbsp;&nbsp; A → a &nbsp;&nbsp;&nbsp; A → ε</div>
+      حيث <span class="m">A,B∈N</span> و <span class="m">a∈V</span><br><br>
+      <strong>بكلام بسيط:</strong> اليسار = غير طرفي واحد · اليمين = طرفي واحد (+ غير طرفي اختياري في الآخر)<br><br>
+      <div class="rule-r"><span class="rc">S → aS</span><span class="rv">✅</span><span class="rr">شكل A→aB</span></div>
+      <div class="rule-r"><span class="rc">S → b</span><span class="rv">✅</span><span class="rr">شكل A→a</span></div>
+      <div class="rule-r"><span class="rc">S → ε</span><span class="rv">✅</span><span class="rr">مسموح</span></div>
+      <div class="rule-r"><span class="rc">S → abS</span><span class="rv">❌</span><span class="rr">طرفيان قبل غير الطرفي</span></div>
+      <div class="rule-r"><span class="rc">S → aBS</span><span class="rv">❌</span><span class="rr">غير طرفيان في اليمين</span></div>
+    </div>
+  </div>
+
+  <!-- Type 2 -->
+  <div class="tc-card tc2">
+    <div class="tc-hd"><div class="tc-nb">2</div><div><div class="tc-tl">النوع 2 — سياق حر (Hors-contexte)</div><div class="tc-st">Context-Free Grammar · اللغة: جبرية · الآلة: آلة المكدس</div></div></div>
+    <div class="tc-bd">
+      <div class="mb">A → β &nbsp;&nbsp; حيث A∈N و β∈(V∪N)*</div>
+      <strong>الشرط الوحيد:</strong> الجهة اليسرى = <span style="color:var(--rose2);font-weight:700">غير طرفي واحد فقط</span>. لا قيود على اليمين.
+      <div class="callout c-tip" style="margin-top:10px"><span class="cico">💚</span>كل قاعدة من النوع 3 هي أيضاً من النوع 2، لكن العكس ليس صحيحاً.</div>
+    </div>
+  </div>
+
+  <!-- Type 1 -->
+  <div class="tc-card tc1">
+    <div class="tc-hd"><div class="tc-nb">1</div><div><div class="tc-tl">النوع 1 — سياقية (Contextuelle)</div><div class="tc-st">Context-Sensitive Grammar · الآلة: آلة تورينج محدودة</div></div></div>
+    <div class="tc-bd">
+      <strong>الشرط:</strong><div class="mb">|g| ≤ |d| &nbsp;&nbsp; (طول اليسار ≤ طول اليمين)</div>
+      <div class="rule-r"><span class="rc">AB → ABC</span><span class="rv">✅</span><span class="rr">|AB|=2 ≤ |ABC|=3</span></div>
+      <div class="rule-r"><span class="rc">AB → BA</span><span class="rv">✅</span><span class="rr">|AB|=2 ≤ |BA|=2</span></div>
+      <div class="rule-r"><span class="rc">AB → a</span><span class="rv">❌</span><span class="rr">|AB|=2 > |a|=1</span></div>
+    </div>
+  </div>
+
+  <!-- Type 0 -->
+  <div class="tc-card tc0">
+    <div class="tc-hd"><div class="tc-nb">0</div><div><div class="tc-tl">النوع 0 — بلا قيود</div><div class="tc-st">Unrestricted Grammar · الآلة: آلة تورينج</div></div></div>
+    <div class="tc-bd">أي قاعدة <span class="m">g→d</span> مسموح. <strong>لا توجد أي قيود.</strong></div>
+  </div>
+
+  <div class="sub-t">العلاقة الهرمية بين الأنواع</div>
+  <div class="card c-rule">
+    <div class="ch"><span class="ci">📐</span>التضمن الهرمي</div>
+    <div class="cb">
+      <div class="hier">
+        <div class="hn hn3"><div class="num">3</div><div class="nfr">Régulier</div><div class="nar">منتظمة</div></div>
+        <div class="ha">⊂</div>
+        <div class="hn hn2"><div class="num">2</div><div class="nfr">Hors-contexte</div><div class="nar">سياق حر</div></div>
+        <div class="ha">⊂</div>
+        <div class="hn hn1"><div class="num">1</div><div class="nfr">Contextuel</div><div class="nar">سياقية</div></div>
+        <div class="ha">⊂</div>
+        <div class="hn hn0"><div class="num">0</div><div class="nfr">Sans restriction</div><div class="nar">بلا قيود</div></div>
+      </div>
+      <div class="callout c-info"><span class="cico">🎯</span><strong>طريقة التصنيف:</strong> ابدأ من النوع 3 ← 2 ← 1 ← 0. خذ <strong>أصغر نوع ممكن</strong>.</div>
+    </div>
+  </div>
+
+  <div class="sub-t">الجدول الشامل</div>
+  <table>
+    <thead><tr><th class="tc">النوع</th><th>اسم القاعدة</th><th>اسم اللغة</th><th>الآلة</th><th>مثال لغة</th></tr></thead>
+    <tbody>
+      <tr><td class="tc"><span class="bdg b-b">3</span></td><td>منتظمة</td><td>منتظمة / رتيبة</td><td class="ltr">AEF</td><td class="ltr-a">aⁿbᵐ, n,m≥0</td></tr>
+      <tr><td class="tc"><span class="bdg b-g">2</span></td><td>سياق حر</td><td>جبرية</td><td>آلة المكدس</td><td class="ltr-a">aⁿbⁿ, n≥0</td></tr>
+      <tr><td class="tc"><span class="bdg b-a">1</span></td><td>سياقية</td><td>سياقية</td><td class="ltr">TM Bornée</td><td class="ltr-a">aⁿbⁿcⁿ, n≥0</td></tr>
+      <tr><td class="tc"><span class="bdg b-r">0</span></td><td>بلا قيود</td><td>قابلة للتعداد</td><td>آلة تورينج</td><td>جميع اللغات</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- S7: KEY POINTS -->
+<section class="sec" id="s7">
+  <div class="sec-hd">
+    <div class="sec-n" style="background:linear-gradient(135deg,var(--teal),#0891b2)">★</div>
+    <div class="sec-ttl"><h2>نقاط مهمة للامتحان</h2><div class="fr">Points Clés pour l'Examen</div></div>
+  </div>
+  <div class="card c-key">
+    <div class="ch"><span class="ci">⭐</span>احفظ هذه النقاط العشر جيداً!</div>
+    <div class="cb">
+      <ul class="kl">
+        <li class="ki"><span class="kn">1</span><div class="kt"><span class="m">L*</span> يحتوي <strong>دائماً</strong> على <span class="m">ε</span> — بغض النظر عن <span class="m">L</span></div></li>
+        <li class="ki"><span class="kn">2</span><div class="kt"><span class="m">L⁺ = L* \ {ε}</span> — نفس <span class="m">L*</span> لكن <strong>بدون</strong> الكلمة الفارغة</div></li>
+        <li class="ki"><span class="kn">3</span><div class="kt">التسلسل <strong>ليس تبادلياً:</strong> <span class="m">L₁·L₂ ≠ L₂·L₁</span> في الغالب</div></li>
+        <li class="ki"><span class="kn">4</span><div class="kt"><span class="m">aⁿbⁿ</span> — لغة من <strong style="color:var(--em2)">النوع 2</strong>، <strong style="color:var(--rose2)">ليست منتظمة!</strong></div></li>
+        <li class="ki"><span class="kn">5</span><div class="kt"><span class="m">aⁿbᵐ</span> (n وm مستقلان) — لغة من <strong style="color:var(--sap2)">النوع 3</strong> (منتظمة)</div></li>
+        <li class="ki"><span class="kn">6</span><div class="kt"><span class="m">aⁿbⁿcⁿ</span> — لغة من <strong style="color:var(--amb2)">النوع 1</strong> (سياقية)</div></li>
+        <li class="ki"><span class="kn">7</span><div class="kt"><span class="m">w⁰ = ε</span> لأي كلمة <span class="m">w</span></div></li>
+        <li class="ki"><span class="kn">8</span><div class="kt"><span class="m">(u·v)ᴿ = vᴿ·uᴿ</span> — معكوس التسلسل يعكس الترتيب</div></li>
+        <li class="ki"><span class="kn">9</span><div class="kt">كل لغة <strong>محدودة</strong> هي لغة منتظمة — النوع 3</div></li>
+        <li class="ki"><span class="kn">10</span><div class="kt">للتصنيف: جرّب <strong style="color:var(--sap2)">3</strong> ثم <strong style="color:var(--em2)">2</strong> ثم <strong style="color:var(--amb2)">1</strong> ثم <strong style="color:var(--rose2)">0</strong> — خذ <strong>الأصغر</strong></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- S8: EXERCISES -->
+<section class="sec" id="s8">
+  <div class="sec-hd">
+    <div class="sec-n" style="background:linear-gradient(135deg,var(--rose),#be123c)">✏</div>
+    <div class="sec-ttl"><h2>تمارين للتدرب الذاتي</h2><div class="fr">Exercices d'Entraînement</div></div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين أ — مستوى سهل</div>
+    <div class="cb">على <span class="m">X={a,b}</span>:
+    <ol style="margin-right:22px;margin-top:11px;line-height:2.5;color:var(--ink2)">
+      <li>احسب <span class="m">|abbaab|</span> و <span class="m">|abbaab|ₐ</span> و <span class="m">|abbaab|ᵦ</span></li>
+      <li>أوجد <span class="m">(abba)ᴿ</span> — هل هي متناظرة؟</li>
+      <li>أوجد <span class="m">Conj(ab)</span> و <span class="m">Conj(abc)</span></li>
+      <li>إذا <span class="m">L={a,bb}</span>، احسب <span class="m">L²</span> واذكر أول 5 كلمات من <span class="m">L*</span></li>
+    </ol>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <ol style="margin-right:22px;line-height:2.5;color:var(--em2)">
+      <li><span class="m">|abbaab|=6</span> &nbsp;|&nbsp; <span class="m">|abbaab|ₐ=3</span> &nbsp;|&nbsp; <span class="m">|abbaab|ᵦ=3</span></li>
+      <li><span class="m">(abba)ᴿ = abba</span> ✅ متناظرة!</li>
+      <li><span class="m">Conj(ab)={ab,ba}</span> &nbsp;&nbsp; <span class="m">Conj(abc)={abc,bca,cab}</span></li>
+      <li><div class="mb" style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;font-size:.9rem">L²={aa, abb, bba, bbbb}<br>L*={ε, a, bb, aa, abb, ...}</div></li>
+    </ol></div></div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين ب — تصنيف القواعد</div>
+    <div class="cb">صنّف كل قاعدة مع التبرير:
+    <table style="margin-top:11px">
+      <thead><tr><th class="tc">#</th><th>القاعدة</th><th>التصنيف</th><th>السبب</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">1</td><td class="ltr">S→aS|bS|ε</td><td>?</td><td>?</td></tr>
+        <tr><td class="tc">2</td><td class="ltr">S→aSb|ε</td><td>?</td><td>?</td></tr>
+        <tr><td class="tc">3</td><td class="ltr">S→SS|a|b</td><td>?</td><td>?</td></tr>
+        <tr><td class="tc">4</td><td class="ltr">AB→BA</td><td>?</td><td>?</td></tr>
+        <tr><td class="tc">5</td><td class="ltr">aS→aSb</td><td>?</td><td>?</td></tr>
+        <tr><td class="tc">6</td><td class="ltr">S→Ta|Sa, T→Tb|ε</td><td>?</td><td>?</td></tr>
+      </tbody>
+    </table>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <table>
+      <thead><tr><th class="tc">#</th><th>التصنيف</th><th>السبب</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">1</td><td><span class="bdg b-b">نوع 3</span></td><td>كل قاعدة من شكل A→aB أو A→ε</td></tr>
+        <tr><td class="tc">2</td><td><span class="bdg b-g">نوع 2</span></td><td>S→aSb: يسار=واحد ✓، لكن يمين فيه b بعد S → ليس نوع 3</td></tr>
+        <tr><td class="tc">3</td><td><span class="bdg b-g">نوع 2</span></td><td>يسار = غير طرفي واحد دائماً ✓</td></tr>
+        <tr><td class="tc">4</td><td><span class="bdg b-a">نوع 1</span></td><td>|AB|=2 ≤ |BA|=2 ✓، لكن يسار=رمزان → ليس نوع 2</td></tr>
+        <tr><td class="tc">5</td><td><span class="bdg b-a">نوع 1</span></td><td>|aS|=2 ≤ |aSb|=3 ✓، لكن يسار يحتوي طرفياً → ليس نوع 2</td></tr>
+        <tr><td class="tc">6</td><td><span class="bdg b-b">نوع 3</span></td><td>كل القواعد من شكل A→Ba (منتظمة يسارية)</td></tr>
+      </tbody>
+    </table></div></div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين ج — الاشتقاق</div>
+    <div class="cb">من القاعدة: <span class="m">G=({a,b},{S,T},S,{S→aS|aT, T→bT|b})</span>
+    <ol style="margin-right:22px;margin-top:11px;line-height:2.5;color:var(--ink2)">
+      <li>اشتق: <span class="m">ab</span> · <span class="m">aab</span> · <span class="m">abb</span> · <span class="m">aabbb</span></li>
+      <li>ما هي اللغة <span class="m">L(G)</span>؟</li>
+      <li>من أي نوع هذه القاعدة؟</li>
+    </ol>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <strong style="color:var(--em2)">١. الاشتقاقات:</strong>
+    <div class="deriv" style="margin:9px 0">
+      <div class="dr"><span style="min-width:58px;color:var(--ink3)">ab:</span><span>S→aT→ab</span></div>
+      <div class="dr"><span style="min-width:58px;color:var(--ink3)">aab:</span><span>S→aS→aaT→aab</span></div>
+      <div class="dr"><span style="min-width:58px;color:var(--ink3)">abb:</span><span>S→aT→abT→abb</span></div>
+      <div class="dr"><span style="min-width:58px;color:var(--ink3)">aabbb:</span><span>S→aS→aaT→aabT→aabbT→aabbb</span></div>
+    </div>
+    <strong style="color:var(--em2)">٢. اللغة:</strong><div class="mb">L(G) = { aⁿbᵐ | n≥1, m≥1 }</div>
+    <strong style="color:var(--em2)">٣. النوع:</strong> &nbsp;<span class="bdg b-b">نوع 3</span> — كل القواعد من شكل A→aB أو A→a</div></div>
+  </div>
+
+  <div class="card c-exo">
+    <div class="ch"><span class="ci">✏️</span>تمرين د — بناء القواعد</div>
+    <div class="cb">أوجد قاعدة تولّد كل لغة وحدد نوعها:
+    <ol style="margin-right:22px;margin-top:11px;line-height:2.8;color:var(--ink2)">
+      <li><span class="m">L={aⁿ | n≥1}</span></li>
+      <li><span class="m">L={a²ⁿ | n≥0}</span> (عدد زوجي من a)</li>
+      <li><span class="m">L={aⁿbᵐ | n≥1, m≥1}</span></li>
+      <li><span class="m">L={ w∈{a,b}* | w يبدأ وينتهي بـ a }</span></li>
+      <li><span class="m">L={aⁿbⁿ | n≥1}</span></li>
+    </ol>
+    <button class="ans-btn" onclick="tog(this)">👁 أظهر الجواب</button>
+    <div class="ans-box"><div class="ans-lbl">✅ الجواب</div>
+    <table>
+      <thead><tr><th class="tc">#</th><th>القاعدة</th><th>النوع</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">1</td><td class="ltr">S→aS | a</td><td><span class="bdg b-b">نوع 3</span></td></tr>
+        <tr><td class="tc">2</td><td class="ltr">S→aaS | ε</td><td><span class="bdg b-b">نوع 3</span></td></tr>
+        <tr><td class="tc">3</td><td class="ltr">S→aS|aT &nbsp; T→bT|b</td><td><span class="bdg b-b">نوع 3</span></td></tr>
+        <tr><td class="tc">4</td><td class="ltr">S→aXa|a &nbsp; X→aX|bX|ε</td><td><span class="bdg b-b">نوع 3</span></td></tr>
+        <tr><td class="tc">5</td><td class="ltr">S→aSb | ab</td><td><span class="bdg b-g">نوع 2</span></td></tr>
+      </tbody>
+    </table></div></div>
+  </div>
+</section>
+
+</div><!-- /content -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <span class="bmo">🎓</span>
+  <h3>بالتوفيق في الامتحان!</h3>
+  <p>جامعة باجي مختار عنابة · قسم الإعلام الآلي</p>
+  <p style="margin-top:8px;font-size:.83rem">النجاح = الفهم + التمرين + المراجعة</p>
+</div>
+
+</main>
+
+<script>
+const secs = document.querySelectorAll('.sec');
+const nis  = document.querySelectorAll('.ni');
+const pf   = document.getElementById('pf');
+const pp   = document.getElementById('pp');
+
+// Scroll-triggered section reveal + nav highlight
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('vis');
+      const id = e.target.id;
+      nis.forEach(n => n.classList.toggle('act', n.getAttribute('href') === '#'+id));
+    }
+  });
+}, {threshold: 0.12});
+secs.forEach(s => obs.observe(s));
+
+// Reading progress
+window.addEventListener('scroll', () => {
+  const s = window.scrollY;
+  const t = document.body.scrollHeight - window.innerHeight;
+  const p = Math.min(100, Math.round((s/t)*100));
+  pf.style.width = p + '%';
+  pp.textContent = p + '%';
+});
+
+// Answer toggle
+function tog(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('open');
+  btn.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '🙈 إخفاء الجواب' : '👁 أظهر الجواب';
+}
+</script>
+</body>
+</html>
